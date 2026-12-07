@@ -1,0 +1,26 @@
+{
+  "name": "mistral-vibe-provider",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Registers the Mistral Vibe proxy as an OpenCode provider, so `vibe/*` models appear in OpenChamber without editing opencode.json by hand.",
+  "type": "module",
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": {
+      "openchamber": ">=2.0.0"
+    },
+    "id": "mistral-vibe-provider",
+    "name": "Mistral Vibe Provider",
+    "icon": "plug",
+    "contributes": {
+      "opencodePlugin": "plugin",
+      "filesystem": [
+        "~/.config/opencode/mistral-vibe-provider.json"
+      ]
+    }
+  },
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}
