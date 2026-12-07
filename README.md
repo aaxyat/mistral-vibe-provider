@@ -11,13 +11,12 @@ Provider `vibe`, OpenAI-compatible, one model:
 | Field | Value |
 |---|---|
 | provider id | `vibe` |
+| package | `aisdk:@ai-sdk/openai-compatible` |
 | model id | `deepseek-v4-1-flash-1017` |
 | name | DeepSeek V4.1 Flash (Vibe) |
-| context | 1,000,000 |
-| output | 384,000 |
-| tools | yes |
-| reasoning | yes, variants `none` / `low` / `high` / `max` |
 | endpoint | `http://100.123.112.11:8788/openai/v1` (vibe-proxy on the tailnet) |
+
+Only the model name is overridden on top of the SDK defaults. Model limits, tool support and reasoning variants come from the provider's own metadata, so nothing here can drift out of sync with a bad guess.
 
 The key stays a reference, `{file:~/.config/opencode/mistral-api-key}` — the same key vibe-proxy holds on adguard. It is never copied into this repository, the plugin, or the config.
 
@@ -58,16 +57,20 @@ Without the file the defaults above apply.
 
 1. If provider `vibe` already exists — for example you still have the old hand-written `provider.vibe` block — it is updated in place instead of duplicated.
 2. Otherwise the provider is added with `package`, `settings.baseURL`, `settings.apiKey`, and the model above.
-3. Model variants map to `reasoningEffort`, matching the proxy's accepted values.
+3. Only the model's `name` is overridden; limits and capabilities stay as the SDK reports them.
 
 It imports `@opencode/plugin` lazily. If that resolution differs between OpenCode builds, it falls back to the documented plain field names rather than failing to load.
 
 ## Layout
 
 ```
-package.json        OpenChamber extension manifest (openchamber.contributes)
-plugin/index.js     the OpenCode server plugin
+package.json          OpenChamber extension manifest (openchamber.contributes)
+panel/index.html      rail panel: what is registered, where the settings live
+plugin/index.js       the OpenCode server plugin
+plugin/package.json   entry point OpenCode loads for this plugin directory
 ```
+
+`contributes.filesystem` and `contributes.opencodePlugin` are runtime contributions, and OpenChamber rejects those without a panel page or a background entry — the panel is not decoration, it is what makes the manifest valid.
 
 ## License
 

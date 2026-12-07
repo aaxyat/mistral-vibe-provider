@@ -6,8 +6,8 @@
 // and the `{file:...}` apiKey reference.
 //
 // What: at startup it registers provider `vibe` with one model,
-// `deepseek-v4-1-flash-1017`, and the reasoning variants the proxy accepts. It
-// does not change the default model, and it does not touch opencode.json.
+// `deepseek-v4-1-flash-1017`. It does not change the default model, and it does
+// not touch opencode.json.
 //
 // Settings come from ~/.config/opencode/mistral-vibe-provider.json, re-read when
 // its mtime changes. Every key is optional; the defaults below are what a stock
@@ -41,16 +41,6 @@ const MODELS = [
   {
     id: "deepseek-v4-1-flash-1017",
     name: "DeepSeek V4.1 Flash (Vibe)",
-    context: 1000000,
-    output: 384000,
-    toolCall: true,
-    reasoning: true,
-    variants: {
-      none: { reasoningEffort: "none" },
-      low: { reasoningEffort: "low" },
-      high: { reasoningEffort: "high" },
-      max: { reasoningEffort: "max" },
-    },
   },
 ]
 
@@ -70,7 +60,7 @@ function loadSettings() {
 
 // The plugin SDK is provided by the host. Importing it lazily keeps this module
 // loadable even when its resolution differs between OpenCode builds; the plain
-// objects below are the documented field names, so a missing SDK degrades to a
+// objects below use the documented field names, so a missing SDK degrades to a
 // best-effort registration rather than a plugin that refuses to load.
 async function loadSdk() {
   try {
@@ -90,21 +80,10 @@ function plainProvider(settings) {
   }
 }
 
-function plainModel(model) {
-  return {
-    id: model.id,
-    providerID: PROVIDER_ID,
-    name: model.name,
-    limit: { context: model.context, output: model.output },
-    tool_call: model.toolCall,
-    reasoning: model.reasoning,
-    variants: model.variants,
-  }
-}
-
 async function register(ctx, settings) {
   const sdk = await loadSdk()
   const providerID = sdk ? sdk.Provider.ID.make(PROVIDER_ID) : PROVIDER_ID
+
   const info = sdk
     ? {
         ...sdk.Provider.Info.empty(providerID),
@@ -114,16 +93,16 @@ async function register(ctx, settings) {
         settings: { baseURL: settings.baseURL, apiKey: settings.apiKey },
       }
     : plainProvider(settings)
+
+  // Only `name` is overridden: it is the one field the plugin API documents for
+  // this spread. Everything else keeps the SDK default, because a wrong shape
+  // here disables every provider transform, not just this provider.
   const models = sdk
     ? MODELS.map((model) => ({
         ...sdk.Model.Info.default(providerID, sdk.Model.ID.make(model.id)),
         name: model.name,
-        limit: { context: model.context, output: model.output },
-        tool_call: model.toolCall,
-        reasoning: model.reasoning,
-        variants: model.variants,
       }))
-    : MODELS.map(plainModel)
+    : MODELS.map((model) => ({ id: model.id, providerID: PROVIDER_ID, name: model.name }))
 
   await ctx.provider.transform((editor) => {
     // Re-registering on every start is the point; a provider the user already

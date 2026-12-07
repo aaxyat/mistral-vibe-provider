@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mistral Vibe</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fg: #111;
+        --muted: #666;
+        --line: #e3e3e3;
+        --bg: #fff;
+        --code: #f4f4f4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fg: #eee;
+          --muted: #9a9a9a;
+          --line: #2a2a2a;
+          --bg: #131313;
+          --code: #1e1e1e;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 28px 32px 40px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 14px/1.55 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+      }
+      h1 { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+      p.lede { margin: 0 0 24px; color: var(--muted); max-width: 62ch; }
+      h2 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+      dl { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 8px 20px; margin: 0 0 28px; }
+      dt { color: var(--muted); }
+      dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+      code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      section { border-top: 1px solid var(--line); padding-top: 20px; margin-bottom: 24px; }
+      ol { margin: 0; padding-left: 20px; max-width: 66ch; }
+      li + li { margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Mistral Vibe</h1>
+    <p class="lede">
+      This extension registers the Vibe proxy as an OpenCode provider. It does not select it for you:
+      pick <code>vibe/deepseek-v4-1-flash-1017</code> in the model picker when you want it.
+    </p>
+
+    <section>
+      <h2>Registered</h2>
+      <dl>
+        <dt>Provider</dt><dd><code>vibe</code> — OpenAI-compatible</dd>
+        <dt>Model</dt><dd><code>deepseek-v4-1-flash-1017</code> (DeepSeek V4.1 Flash)</dd>
+        <dt>Endpoint</dt><dd><code>http://100.123.112.11:8788/openai/v1</code></dd>
+        <dt>Key</dt><dd><code>{file:~/.config/opencode/mistral-api-key}</code></dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <p class="lede">
+        Optional overrides live in <code>~/.config/opencode/mistral-vibe-provider.json</code>:
+        <code>name</code>, <code>baseURL</code>, <code>apiKey</code>, <code>package</code>.
+        The plugin re-reads that file when its mtime changes.
+      </p>
+    </section>
+
+    <section>
+      <h2>Cost</h2>
+      <ol>
+        <li>The proxy is backed by a Mistral key, so requests through it bill Mistral.</li>
+        <li>That is why it is registered but never the default model.</li>
+        <li>If the provider is missing from the picker, restart the OpenCode server.</li>
+      </ol>
+    </section>
+  </body>
+</html>

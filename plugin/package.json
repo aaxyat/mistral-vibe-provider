@@ -1,0 +1,9 @@
+{
+  "name": "mistral-vibe-provider-plugin",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  }
+}
