@@ -1,29 +1,51 @@
 {
   "name": "mistral-vibe-provider",
-  "version": "0.1.1",
+  "version": "0.7.0",
   "private": true,
   "license": "MIT",
-  "description": "Registers the Mistral Vibe proxy as an OpenCode provider, so `vibe/*` models appear in OpenChamber without editing opencode.json by hand.",
+  "description": "A complete Mistral provider for OpenCode: supplies the key, registers every chat model, and routes spend to the Vibe allowance instead of API credits.",
   "type": "module",
   "openchamber": {
     "apiVersion": 1,
     "engines": {
-      "openchamber": ">=2.0.0"
+      "openchamber": ">=2.7.0"
     },
     "id": "mistral-vibe-provider",
     "name": "Mistral Vibe Provider",
-    "icon": "plug",
+    "icon": "logos/vibe.svg",
     "contributes": {
       "panel": {
         "id": "mistral-vibe-provider",
         "name": "Mistral Vibe",
-        "icon": "plug",
+        "icon": "logos/vibe.svg",
         "entry": "panel/index.html"
+      },
+      "service": {
+        "entry": "service/main.js",
+        "runtime": "host",
+        "provides": [
+          "quota"
+        ]
+      },
+      "quota": {
+        "providers": []
+      },
+      "providerLogos": {
+        "vibe": "logos/vibe.svg"
       },
       "opencodePlugin": "plugin",
       "filesystem": [
         "~/.config/opencode/mistral-vibe-provider.json"
       ]
     }
+  },
+  "scripts": {
+    "build": "bun scripts/build-panel.mjs",
+    "test": "node scripts/test-plugin.mjs && node scripts/test-service.mjs",
+    "models": "node scripts/gen-models.mjs"
+  },
+  "devDependencies": {
+    "@openchamber/sdk": "2.9.0",
+    "playwright": "^1.65.2"
   }
 }
